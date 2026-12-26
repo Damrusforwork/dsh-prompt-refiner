@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt refiner — คู่มือภาษาไทย</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --ink: #1c1f24;
+    --muted: #5b6470;
+    --line: #e3e7ee;
+    --accent: #4d6bfe;
+    --accent-soft: #eef1ff;
+    --ok: #0f7b4f;
+    --warn: #8a5a00;
+    --warn-bg: #fff6e5;
+    --code-bg: #f1f3f7;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a;
+      --card: #1b1e24;
+      --ink: #e7eaf0;
+      --muted: #a3adbb;
+      --line: #2b303a;
+      --accent: #8aa0ff;
+      --accent-soft: #232a44;
+      --ok: #6fd6a4;
+      --warn: #ffcf7a;
+      --warn-bg: #332a17;
+      --code-bg: #222733;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Thai", "Noto Sans Thai", "Sarabun", "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.65;
+    font-size: 16px;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 40px 20px 72px; }
+  header.hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 28px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .kicker {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 30px; line-height: 1.25; margin: 0 0 8px; }
+  .sub { color: var(--muted); margin: 0; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  nav.toc {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 28px;
+  }
+  nav.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 28px; }
+  nav.toc li { margin: 2px 0; }
+  nav.toc a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+  nav.toc a:hover { border-bottom-color: var(--accent); }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  h2 { font-size: 21px; margin: 0 0 12px; line-height: 1.35; }
+  h3 { font-size: 16px; margin: 20px 0 8px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin: 4px 0; }
+  code {
+    background: var(--code-bg);
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
+    font-size: .9em;
+  }
+  pre {
+    background: var(--code-bg);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: ui-monospace, "Cascadia Code", "Consolas", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; text-transform: none; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  .callout {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    margin: 14px 0;
+  }
+  .callout.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+  .callout strong { display: block; margin-bottom: 2px; }
+  .flow { display: grid; gap: 10px; margin: 16px 0 8px; }
+  .flow .step {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 12px;
+    align-items: start;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .flow .n {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    display: grid; place-items: center;
+    margin-top: 2px;
+  }
+  .flow .step b { display: block; }
+  .flow .step span { color: var(--muted); font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) {
+    .grid2 { grid-template-columns: 1fr; }
+    nav.toc ol { columns: 1; }
+    h1 { font-size: 24px; }
+    section, header.hero { padding: 20px; }
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    margin-left: 6px;
+  }
+  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">DeepSeek Harness plugin</div>
+    <h1>Prompt refiner — คู่มือการใช้งาน</h1>
+    <p class="sub">ปุ่มในช่องพิมพ์ที่เขียน prompt ร่างให้เป็น prompt ที่แข็งแรงขึ้น ก่อนกดส่ง — ด้วยโมเดลที่คุณเลือก</p>
+    <div class="meta">เวอร์ชัน 0.2.7 &nbsp;·&nbsp; อัปเดต 26 ธ.ค. 2026 &nbsp;·&nbsp; โปรไฟล์ <code>desktop</code> (link install)</div>
+  </header>
+
+  <nav class="toc">
+    <h2>สารบัญ</h2>
+    <ol>
+      <li><a href="#overview">ภาพรวม</a></li>
+      <li><a href="#flow">ลำดับการทำงาน</a></li>
+      <li><a href="#usage">วิธีใช้</a></li>
+      <li><a href="#confirm">ปุ่ม «ยืนยัน» ในแผงตั้งค่า</a></li>
+      <li><a href="#levels">ระดับความเข้ม</a></li>
+      <li><a href="#rules">สิ่งที่ปลั๊กอินทำและไม่ทำ</a></li>
+      <li><a href="#limits">ข้อกำหนดและข้อจำกัด</a></li>
+      <li><a href="#trouble">แก้ปัญหาเบื้องต้น</a></li>
+      <li><a href="#dev">สำหรับนักพัฒนา</a></li>
+      <li><a href="#where">ที่ตั้งโปรเจกต์</a></li>
+      <li><a href="#settings">หน้า Settings ของปลั๊กอิน</a></li>
+      <li><a href="#logging">การบันทึก log</a></li>
+      <li><a href="#install">ติดตั้ง / อัปเดต</a></li>
+      <li><a href="#security">ความปลอดภัยและความเป็นส่วนตัว</a></li>
+    </ol>
+  </nav>
+
+  <section id="overview">
+    <h2>1. ภาพรวม</h2>
+    <p>
+      <strong>Prompt refiner</strong> เป็นปลั๊กอินของ DeepSeek Harness (DSH) ที่เพิ่มปุ่มในช่องพิมพ์
+      ใช้สำหรับ «เขียน prompt ใหม่» ให้ครบถ้วนและตรวจสอบได้มากขึ้น โดยเรียกโมเดลที่ผู้ใช้เลือก
+      แล้วนำผลลัพธ์ไปแทนที่ข้อความในช่องพิมพ์ทันที (พร้อมปุ่มย้อนกลับ)
+    </p>
+    <p>ปลั๊กอินประกอบด้วยสองฝั่งที่แยกหน้าที่กันชัดเจน:</p>
+    <ul>
+      <li><strong>Host</strong> — ถือกุญแจโมเดล (credential) และเป็นที่เดียวที่เรียก <code>ctx.llm.stream()</code></li>
+      <li><strong>Client</strong> — ปุ่มและแผงตั้งค่าในหน้าเว็บ อ่าน/เขียนข้อความในช่องพิมพ์ผ่าน API ของ composer</li>
+    </ul>
+    <p>ไม่มีการเก็บข้อมูลลงเซิร์ฟเวอร์ ไม่มีฐานข้อมูล และไม่อ่านประวัติแชทหรือไฟล์ใน workspace</p>
+  </section>
+
+  <section id="flow">
+    <h2>2. ลำดับการทำงาน</h2>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div><b>พิมพ์ร่าง</b><span>ข้อความในช่องพิมพ์ถูกอ่านผ่าน <code>useInput</code> ของ composer</span></div></div>
+      <div class="step"><div class="n">2</div><div><b>กดปุ่มไม้กายสิทธิ์</b><span>ใช้ระดับและโมเดลที่จำไว้ (ค่าเริ่มต้น: มาตรฐาน)</span></div></div>
+      <div class="step"><div class="n">3</div><div><b>Client ส่งคำขอ</b><span><code>POST /api/prompt-refiner</code> พร้อม <code>{ text, level, provider, model, sessionId }</code></span></div></div>
+      <div class="step"><div class="n">4</div><div><b>Host ประกอบ system prompt</b><span>เลือกชุดคำสั่งตามระดับ แล้วเรียก <code>ctx.llm.stream()</code> ด้วย provider/model ที่ระบุ</span></div></div>
+      <div class="step"><div class="n">5</div><div><b>โมเดลตอบกลับ</b><span>Host รวมข้อความทั้งหมดเป็น string เดียว แล้วตอบกลับเป็น JSON</span></div></div>
+      <div class="step"><div class="n">6</div><div><b>แทนที่ข้อความ</b><span>Client เขียนผลลัพธ์ด้วย <code>inputActions.setDraft</code> และเก็บร่างเดิมไว้ให้กด ↩</span></div></div>
+    </div>
+    <div class="callout">
+      <strong>ทำไมต้องมี sessionId</strong>
+      ผู้ให้บริการบางราย (เช่น <code>opencode-go</code>) บังคับ header <code>x-opencode-session</code> ทุกคำขอ
+      ฝั่ง client จึงแนบ id ของบทสนทนาปัจจุบันไปด้วย และ host ส่งต่อให้ <code>ctx.llm.stream()</code>
+      — ถ้าไม่มีค่านี้ ผู้ให้บริการจะตอบ <code>400 MissingSessionID</code>
+    </div>
+  </section>
+
+  <section id="usage">
+    <h2>3. วิธีใช้</h2>
+    <ol>
+      <li>พิมพ์ร่าง prompt ในช่องพิมพ์</li>
+      <li>กด <strong>ปุ่มไม้กายสิทธิ์</strong> → enchant ทันที ผลลัพธ์แทนที่ข้อความเดิม</li>
+      <li>กด <strong>↩ ย้อนกลับ</strong> เพื่อคืน prompt เดิม (ปุ่มนี้อยู่จนกว่าจะกด หรือจน enchant ครั้งถัดไป)</li>
+      <li>กด <strong>ลูกศรข้างปุ่ม</strong> → เปิดแผง <strong>Level and model</strong> เพื่อเลือกระดับ/โมเดล แล้วกด <strong>Confirm</strong></li>
+    </ol>
+    <p>ถ้า enchant ล้มเหลว แผงจะเปิดขึ้นพร้อมสาเหตุ และข้อความร่างจะไม่ถูกแทนที่ด้วยข้อความ error</p>
+  </section>
+
+  <section id="confirm">
+    <h2>4. ปุ่ม «ยืนยัน» ในแผงตั้งค่า</h2>
+    <p>
+      ปุ่มหลักในแผงตั้งค่าเป็นปุ่ม <strong>ยืนยันเท่านั้น</strong> ไม่ใช่ปุ่มสั่ง enchant —
+      เมื่อเลือกระดับหรือโมเดล ค่าจะถูกจำทันที การกด «ยืนยัน» มีหน้าที่แค่ปิดแผง
+      ไม่เรียกโมเดล และไม่แก้ข้อความในช่องพิมพ์
+    </p>
+    <p>ดังนั้น «จุดที่เรียกโมเดล» มีเพียงจุดเดียวคือปุ่มไม้กายสิทธิ์ ซึ่งจะใช้ค่าที่เลือกไว้ล่าสุดเสมอ</p>
+    <div class="callout warn">
+      <strong>จำง่าย ๆ</strong>
+      แผงตั้งค่า = เลือกค่า · ปุ่มไม้กายสิทธิ์ = ลงมือ enchant
+    </div>
+  </section>
+
+  <section id="levels">
+    <h2>5. ระดับความเข้ม</h2>
+    <table>
+      <thead>
+        <tr><th>ระดับ</th><th>เปลี่ยนอะไร</th><th>ความยาวโดยประมาณ</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>เก็บคำ</strong> (Light)</td><td>แก้ถ้อยคำและลำดับให้ชัด เก็บข้อเท็จจริงเดิมครบ ไม่เพิ่มหัวข้อใหม่</td><td>ใกล้เคียงร่างเดิม</td></tr>
+        <tr><td><strong>มาตรฐาน</strong> (Standard, Level 2)</td><td>ใช้หัวข้อชุดใหม่ 5 ข้อ: Goal, Context, Scope / Deferred, Acceptance, Final report</td><td>2–4 เท่าของร่าง</td></tr>
+        <tr><td><strong>เข้ม</strong> (Deep, Level 3)</td><td>ใช้หัวข้อชุดเดิม 10 ข้อ และเพิ่มกฎหลักฐาน เฟสและจุดตรวจ การแบ่งเจ้าของไฟล์ต่อ subagent เกณฑ์ยอมรับ นโยบายเมื่อล้มเหลว และรูปแบบรายงานสรุป</td><td>5 เท่าขึ้นไป</td></tr>
+      </tbody>
+    </table>
+    <p>ค่าเริ่มต้นคือระดับ <strong>มาตรฐาน</strong> และระดับ/โมเดลจะจำไว้ตลอดการเปิดหน้านี้</p>
+    <h3>หัวข้อเริ่มต้นของแต่ละระดับ</h3>
+    <p><strong>Standard (ค่าเริ่มต้น):</strong> Goal, Context, Scope / Deferred, Acceptance, Final report</p>
+    <p><strong>Deep (หัวข้อชุดเดิม 10 ข้อ):</strong></p>
+    <ol>
+      <li>เป้าหมาย (goal) — จะสร้างอะไร ผลลัพธ์สุดท้ายคืออะไร</li>
+      <li>บริบท (context) — path โปรเจกต์ ไฟล์อ้างอิง บัญชีทดสอบ</li>
+      <li>ขอบเขตและข้อห้าม — สิ่งที่ห้ามแตะ/อ่านอย่างเดียว</li>
+      <li>กฎหลักฐาน — ห้ามเดา ต้องมีคำสั่งหรือไฟล์ยืนยัน</li>
+      <li>เฟสและลำดับ — ขั้นตอนที่ต้องทำตามลำดับและเงื่อนไขพึ่งพา</li>
+      <li>การแบ่ง subagent — ใครถือไฟล์ไหน อะไรทำขนานได้</li>
+      <li>รูปแบบผลลัพธ์ — ชื่อไฟล์และที่เก็บผล</li>
+      <li>เกณฑ์ยอมรับ — checklist ที่ผู้ตรวจสอบตรวจได้จริง</li>
+      <li>นโยบายเมื่อล้มเหลว — ลองซ้ำกี่ครั้ง แล้วทำอะไรต่อ</li>
+      <li>รายงานสรุป — ความยาว เนื้อหา และรูปแบบ</li>
+    </ol>
+  </section>
+
+  <section id="rules">
+    <h2>6. สิ่งที่ปลั๊กอินทำและไม่ทำ</h2>
+    <div class="grid2">
+      <div>
+        <h3>ทำ</h3>
+        <ul>
+          <li>เขียนใหม่ตามระดับที่เลือก โดยคงชื่อ ไฟล์ และถ้อยคำเดิมที่ถูกต้องไว้</li>
+          <li>เขียนตามภาษาของร่าง prompt</li>
+          <li>เติม «คำสั่งให้ถามก่อน» เมื่อข้อมูลจำเป็นขาดหาย</li>
+          <li>เก็บร่างเดิมไว้ให้ย้อนกลับได้</li>
+        </ul>
+      </div>
+      <div>
+        <h3>ไม่ทำ</h3>
+        <ul>
+          <li>ไม่แต่ง path, คำสั่ง, บัญชี หรือตัวเลขขึ้นมาเอง</li>
+          <li>ไม่คัดลอกเนื้อหาไฟล์ใส่ prompt (อ้างเป็น path แทน)</li>
+          <li>ไม่อ่าน session, ประวัติแชท หรือ workspace</li>
+          <li>ไม่เก็บ draft หรือผลลัพธ์ลงเซิร์ฟเวอร์</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2>7. ข้อกำหนดและข้อจำกัด</h2>
+    <ul>
+      <li>ต้องมีผู้ให้บริการ/โมเดลอย่างน้อย 1 รายการใน <strong>Settings → Models</strong> (รายการเดียวกับที่ composer ใช้)</li>
+      <li>คำขอทำงานฝั่ง Host — เบราว์เซอร์ไม่เคยเห็น API key</li>
+      <li>ร่างยาวเกิน <strong>24,000 ตัวอักษร</strong> จะถูกปฏิเสธ</li>
+      <li>หนึ่งคำขอจำกัดที่ <strong>180 วินาที</strong> และ token ขาออกต่อระดับ: light 1,400 / standard 4,000 / deep 9,000</li>
+      <li>ผลลัพธ์แทนที่ร่างทั้งหมด รวมถึง reference chip ที่อยู่ในข้อความ</li>
+    </ul>
+    <h3>ความเข้ากันได้ของ DSH</h3>
+    <ul>
+      <li>รองรับ DSH <strong>0.2.x</strong> และ <strong>0.3.x</strong></li>
+      <li>DSH 0.3.x ใช้ model catalog ผ่าน <code>remote.models.catalog()</code> (เช็กจาก <code>ctx.get('remote.models')</code>)</li>
+      <li>ถ้าไม่มี <code>remote.models</code> หรือไม่มี <code>catalog()</code> จะ fallback ไปใช้ <code>remote.session.modelCatalog()</code> ของ DSH 0.2.x</li>
+      <li><code>inject</code> คงเป็น <code>remote.session</code> เพื่อให้ปลั๊กอิน activate ได้ทั้ง 0.2.x และ 0.3.x</li>
+      <li>ทดสอบแล้วด้วย <code>_verify/prompt-refiner/test-client-030.mjs</code> ทั้งสอง shape</li>
+    </ul>
+  </section>
+
+  <section id="trouble">
+    <h2>8. แก้ปัญหาเบื้องต้น</h2>
+    <h3>ขึ้น <code>400 MissingSessionID</code></h3>
+    <p>
+      ผู้ให้บริการต้องการ <code>x-opencode-session</code> แต่คำขอไม่มี session id — มักเกิดจากโค้ด client/host
+      เวอร์ชันเก่าที่ยังค้างอยู่ในโปรเซส ให้ refresh หน้า (ฝั่ง client) และถ้าแก้ <code>index.js</code>
+      ต้อง reload ปลั๊กอิน (toggle bundle หรือ restart DSH)
+    </p>
+    <h3>ขึ้น «โหลดรายการโมเดลไม่ได้»</h3>
+    <p>ตรวจว่ามี provider ที่ตั้งค่าแล้วในหน้า Models และ credential ยังใช้ได้</p>
+    <h3>ปุ่มกดไม่ได้</h3>
+    <p>
+      จะถูกปิดชั่วคราวเมื่อ (ก) กำลัง enchant อยู่ (ข) composer อยู่ในสถานะไม่พร้อม เช่น กำลัง stream คำตอบ
+      หรือ (ค) ไม่มีข้อความในช่องพิมพ์
+    </p>
+    <h3>หาแผงตั้งค่าไม่เจอ</h3>
+    <p>แผงจะเปิดจาก «ลูกศร» ที่อยู่ข้างปุ่มไม้กายสิทธิ์ในแถบเครื่องมือของช่องพิมพ์</p>
+  </section>
+
+  <section id="dev">
+    <h2>9. สำหรับนักพัฒนา</h2>
+    <h3>ไฟล์หลัก</h3>
+    <table>
+      <thead><tr><th>ไฟล์</th><th>หน้าที่</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.js</code></td><td>Host: route <code>POST /api/prompt-refiner</code>, system prompt 3 ระดับ, เรียก <code>ctx.llm.stream</code></td></tr>
+        <tr><td><code>client.js</code></td><td>Client: ปุ่ม/แผง, ส่ง <code>sessionId</code>, เขียนผลด้วย <code>inputActions.setDraft</code></td></tr>
+        <tr><td><code>locale/*.json</code></td><td>ข้อมูลหน้า plugin (title/description/detail)</td></tr>
+        <tr><td><code>docs/DETAIL.md</code></td><td>คำอธิบายหน้า plugin (ภาษาอังกฤษ)</td></tr>
+        <tr><td><code>cordis.patch.yml</code></td><td>แถวสำหรับ mount เข้าโปรไฟล์</td></tr>
+      </tbody>
+    </table>
+    <h3>สัญญาของ route</h3>
+    <pre><code>POST /api/prompt-refiner
+Content-Type: application/json
+
+{
+  "text":     "ร่าง prompt (1..24000 ตัวอักษร)",
+  "level":    "light" | "standard" | "deep",
+  "provider": "&lt;provider id&gt;",
+  "model":    "&lt;model id&gt;",
+  "sessionId": "&lt;id บทสนทนา, ไม่บังคับแต่จำเป็นกับบางผู้ให้บริการ&gt;"
+}
+
+// ตอบกลับ
+{ "ok": true,  "text": "&lt;prompt ใหม่&gt;" }
+{ "ok": false, "error": { "code": "llm-failed", "message": "&lt;สาเหตุ&gt;" } }</code></pre>
+    <h3>กติกาการโหลดใหม่ระหว่างพัฒนา</h3>
+    <ul>
+      <li>แก้ <code>client.js</code> → refresh หน้าเว็บ (hard refresh) พอ</li>
+      <li>แก้ <code>index.js</code> → toggle bundle ปิด/เปิด หรือ restart DSH</li>
+    </ul>
+  </section>
+
+  <section id="where">
+    <h2>10. ที่ตั้งโปรเจกต์</h2>
+    <ul>
+      <li><strong>โฟลเดอร์โปรเจกต์:</strong> <code>&lt;workspace&gt;\plugins\prompt-refiner</code></li>
+      <li><strong>การติดตั้ง:</strong> โปรไฟล์ <code>desktop</code> ใช้แบบ link — <code>dsh-prompt-refiner</code> ชี้มาที่โฟลเดอร์นี้</li>
+      <li><strong>ชุดทดสอบ:</strong> <code>_verify\prompt-refiner</code> (<code>test-host.mjs</code>, <code>test-client.mjs</code>)</li>
+      <li><strong>เอกสารอื่น:</strong> <code>docs/DETAIL.md</code> (English), <code>README.md</code></li>
+    </ul>
+  </section>
+
+  <section id="settings">
+    <h2>11. หน้า Settings ของปลั๊กอิน</h2>
+    <p>เปิดที่ <strong>Settings → Prompt refiner</strong> ค่าทั้งหมดถูกเก็บฝั่ง Host ที่ <code>~/.dsh/prompt-refiner/settings.json</code> และใช้กับทุก session ของโปรไฟล์นี้</p>
+    <h3>การบันทึกการตั้งค่า</h3>
+    <ul>
+      <li>แก้ Guard rules, Custom headings หรือค่าอื่น ๆ แล้วจะเห็นสถานะ <strong>Unsaved changes</strong> — ค่ายังไม่ถูกนำไปใช้จนกว่าจะกด <strong>Save settings</strong></li>
+      <li>แถบ Save ติดอยู่ด้านล่างของหน้าตั้งค่าเสมอ กด <strong>Discard changes</strong> เพื่อย้อนกลับไปค่าที่บันทึกล่าสุด</li>
+      <li>ปุ่ม Save จะปิดไว้เมื่อไม่มีอะไรเปลี่ยนแปลง (ปุ่มจะจางลงและ cursor เป็น not-allowed) กด Save สำเร็จแล้วจึงมีผลกับการ enchant จริง</li>
+      <li>การบันทึก settings เป็นแบบ atomic (เขียนไฟล์ชั่วคราวแล้ว rename) และสำรองไฟล์เป็น <code>settings.json.bak</code> เมื่อไฟล์เดิมไม่มีคีย์ plaintext; ถ้ารีเฟรช/ปิดหน้าขณะยังไม่ Save จะมีคำเตือน</li>
+    </ul>
+    <h3>โมเดลเริ่มต้น</h3>
+    <p>เลือก provider/model ที่ปุ่มในช่องพิมพ์จะใช้เมื่อเปิด session ใหม่ (ยังเปลี่ยนในแผงได้ตามปกติ) รายการมาจากโมเดลที่ DSH รู้จัก + โมเดลของผู้ให้บริการที่คุณเพิ่มเอง</p>
+    <h3>ผู้ให้บริการที่เพิ่มเอง (OpenAI-compatible)</h3>
+    <ul>
+      <li>กรอก Name, Base URL (ลงท้าย <code>/v1</code>), API key และรายชื่อโมเดล (คั่นด้วยจุลภาค)</li>
+      <li><strong>API key ไม่บังคับ</strong> — ถ้าใช้โมเดล local (Ollama/LM Studio/vLLM) ที่ไม่ต้อง auth ให้เว้นว่างได้; ระบบจะไม่ส่ง header <code>Authorization</code></li>
+      <li>กด <strong>Test</strong> → ทดสอบด้วยค่า draft ปัจจุบัน (Base URL, API key, models) ด้วย 1 คำขอสั้นไปที่ <code>/chat/completions</code> ได้แม้ยังไม่กด Save</li>
+      <li>API key ถูกเก็บใน <strong>DSH credential store</strong> (record <code>dsh-prompt-refiner/&lt;provider-id&gt;</code>) ไม่เขียนลง <code>settings.json</code> และไม่ถูกส่งกลับมาเบราว์เซอร์ (ช่องจะว่างและขึ้นว่า “เว้นว่างเพื่อใช้คีย์เดิม”); คีย์ plaintext จากไฟล์เก่าจะย้ายเมื่อกด Save; ยังใช้ <code>apiKeyEnv</code> แทนได้ และ local AI เว้นว่างได้</li>
+    </ul>
+    <h3>หัวข้อกำหนดเอง</h3>
+    <ul>
+      <li><strong>Standard headings</strong> — ค่าเริ่มต้น: Goal, Context, Scope / Deferred, Acceptance, Final report (พิมพ์บรรทัดละหนึ่งหัวข้อ สูงสุด 24 ข้อ)</li>
+      <li><strong>Deep headings</strong> — ค่าเริ่มต้น: หัวข้อชุดเดิม 10 ข้อ (goal, context, scope and prohibitions, evidence rules, phases, subagent split, output shape, acceptance, failure policy, final report)</li>
+      <li>ค่าเริ่มต้นแสดงเป็นค่าจริงในช่อง textarea ให้แก้ได้ทันที; ถ้าเว้นว่างจะกลับไปใช้ค่าเริ่มต้นของระดับนั้น</li>
+      <li>ใช้กับระดับ Standard (Level 2) และ Deep (Level 3) เท่านั้น — Light ไม่ใช้หัวข้อ</li>
+    </ul>
+    <h3>Guard rules</h3>
+    <ul>
+      <li>ช่อง textarea ใหม่ เก็บกติกา 5 ข้อเริ่มต้น: ห้ามเดา/แต่งเติม, ย้ายเฉพาะข้อมูลดิบ, ใส่ <code>[ระบุเพิ่มเติม]</code> เมื่อไม่มีข้อมูล, ระบุทางเลือกที่ตีความได้หลายทาง, เขียน “ความเข้าใจของฉัน” ก่อนส่งฉบับเต็ม</li>
+      <li>Host ฉีด Guard rules ไว้ <strong>ก่อนหัวข้อ headings</strong> ใน system prompt</li>
+      <li>เมื่อเปิด Guard rules, กฎ Guard rules มีลำดับเหนือกว่าข้อกำหนดทั่วไปเรื่อง “ห้ามมีคำนำ” ในส่วนที่จำเป็น: อนุญาตให้มี “ความเข้าใจของฉัน” คำถามสั้น ๆ หรือตัวเลือกตาม Guard rules แต่ยังห้ามคำอธิบายที่ไม่เกี่ยวข้องและไม่ใส่ code fence ครอบผลลัพธ์</li>
+      <li>มี checkbox เลือกใช้กับ <strong>Standard</strong> และ <strong>Deep</strong> (ค่าเริ่มต้นติ๊กทั้งคู่) — Light ไม่ได้รับ Guard rules</li>
+    </ul>
+    <h3>หยุด enchant ระหว่างรอ</h3>
+    <p>ขณะ enchant ทำงานจะมีปุ่ม <strong>หยุด</strong> ให้ยกเลิกคำขอได้ทันที (ส่ง AbortSignal ไปยัง Host/โมเดล); ข้อความเดิมในช่องพิมพ์ไม่ถูกแก้</p>
+  </section>
+
+  <section id="logging">
+    <h2>12. การบันทึก log</h2>
+    <p>เปิดที่ Settings → Prompt refiner → Enchant log (ค่าเริ่มต้น <strong>ปิด</strong>)</p>
+    <table>
+      <thead><tr><th>ฟิลด์</th><th>ค่า</th></tr></thead>
+      <tbody>
+        <tr><td>โฟลเดอร์</td><td>ว่าง = <code>~/.dsh/prompt-refiner/logs</code> — ต้องอยู่ใต้ home หรือ workspace; กด <strong>เลือกโฟลเดอร์…</strong> เพื่อเลือกจากรายการในแอป หรือ <strong>เปิดโฟลเดอร์ log</strong> เพื่อเปิดโฟลเดอร์ที่บันทึกไว้ใน File Manager พร้อมแสดง path จริง</td></tr>
+        <tr><td>ชนิดไฟล์</td><td><code>.jsonl</code> (แนะนำ) · <code>.md</code> · ทั้งสองแบบ</td></tr>
+        <tr><td>ชื่อหัวข้อ</td><td>ใส่ในทุกระเบียนเพื่อให้ค้นง่าย เช่น <code>prompt-refiner</code></td></tr>
+        <tr><td>ตัวอักษรสูงสุด</td><td>ตัดข้อความที่ยาวเกิน โดยเก็บหัว 60% + ท้าย + <code>sha256</code></td></tr>
+      </tbody>
+    </table>
+    <p>หนึ่งระเบียนเก็บ: เวลา, หัวข้อ, ระดับ, provider, model, session, จำนวนตัวอักษร, <code>before</code> / <code>after</code>, <code>flags</code> และ <code>pendingFields</code> — ทั้งสองค่านับจำนวนช่อง <code>[ระบุเพิ่มเติม]</code> + <code>[รอระบุเพิ่มเติม]</code> (ทั้งสองรูปแบบ) จากข้อความผลลัพธ์เต็มก่อนตัดความยาว เพื่อตรวจย้อนหลังว่ากติกาได้ผลไหม — แยกไฟล์รายเดือน (<code>YYYY-MM.jsonl</code>) เพื่อไม่ให้ไฟล์เดียวบวมและค้นย้อนหลังง่าย</p>
+    <div class="callout warn">
+      <strong>ความเป็นส่วนตัว</strong>
+      log อาจมีข้อมูลลับจาก prompt — เก็บนอก git หรือใส่ <code>.gitignore</code> และเปิดใช้เมื่อจำเป็นเท่านั้น
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>13. ติดตั้ง / อัปเดต</h2>
+    <ol>
+      <li>วางโฟลเดอร์ปลั๊กอินไว้ที่ <code>&lt;workspace&gt;\plugins\prompt-refiner</code></li>
+      <li>ผูกเข้าโปรไฟล์ <code>desktop</code> ด้วย <code>plugin_manager</code> (install_bundle ชี้ path โฟลเดอร์) — จะได้ dependency เป็น <code>link:</code></li>
+      <li>ตรวจว่าแถว <code>include:prompt-refiner</code> เป็น <code>active</code></li>
+      <li>แก้ <code>client.js</code> → refresh หน้า; แก้ <code>index.js</code> → toggle bundle หรือ restart</li>
+      <li>รายละเอียดทุกขั้นตอน: ดู <a href="install-th.html">install-th.html</a> / <a href="install-en.html">install-en.html</a></li>
+    </ol>
+  </section>
+
+  <section id="security">
+    <h2>14. ความปลอดภัยและความเป็นส่วนตัว</h2>
+    <ul>
+      <li>ทุก route ของปลั๊กอินต้องมี header <code>x-prompt-refiner: 1</code> และปฏิเสธคำขอข้าม origin (กัน CSRF)</li>
+      <li>ตัวเลือกโฟลเดอร์ (<code>/browse</code>) และโฟลเดอร์ log ถูกจำกัดให้อยู่ใต้ home หรือ workspace เท่านั้น; ปฏิเสธไดรฟ์รูท โฟลเดอร์ระบบ และ symlink/junction ที่ชี้ออกนอกขอบเขต</li>
+      <li>ผู้ให้บริการที่เพิ่มเอง: จำกัด http/https, ห้ามฝัง credential ใน URL, บล็อก metadata IP และไม่แสดง response body ดิบ</li>
+      <li>จำกัดความถี่ enchant 1 ครั้ง / 2 วินาที ต่อ session</li>
+      <li>API key เก็บใน DSH credential store (record <code>dsh-prompt-refiner/&lt;id&gt;</code>) หรือใช้ <code>apiKeyEnv</code> ชี้ไปยัง env var — ไม่เก็บใน <code>settings.json</code> และไม่ถูกส่งกลับเบราว์เซอร์; ถ้า credential store ไม่พร้อมจะไม่บันทึกคีย์ลงไฟล์ plaintext</li>
+      <li>ข้อความ prompt จะถูกส่งไปยังผู้ให้บริการที่คุณเลือก และถ้าเปิด log จะถูกเก็บเป็นไฟล์ข้อความในเครื่อง</li>
+    </ul>
+  </section>
+
+  <footer>Prompt refiner 0.2.7 · เอกสารนี้เก็บไว้ในโปรเจกต์ที่ <code>plugins\\dsh-prompt-refiner\\docs\\manual-th.html</code></footer>
+</div>
+</body>
+</html>

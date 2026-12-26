@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Prompt refiner",
+    "description": "Adds a composer button that rewrites the draft into a stronger prompt at three levels, using a model you pick. The settings panel only confirms the level/model choice; the wand runs the enchant.",
+    "detail": "docs/DETAIL.md"
+  }
+}

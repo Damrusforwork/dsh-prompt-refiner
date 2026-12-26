@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt refiner — Manual (English)</title>
+<style>
+  :root {
+    --bg:#f7f8fa; --card:#fff; --ink:#1c1f24; --muted:#5b6470; --line:#e3e7ee;
+    --accent:#4d6bfe; --accent-soft:#eef1ff; --warn:#8a5a00; --warn-bg:#fff6e5;
+    --code-bg:#f1f3f7; --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+  }
+  @media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1b1e24;--ink:#e7eaf0;--muted:#a3adbb;--line:#2b303a;--accent:#8aa0ff;--accent-soft:#232a44;--warn:#ffcf7a;--warn-bg:#332a17;--code-bg:#222733;--shadow:none;}}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;line-height:1.65;font-size:16px}
+  .wrap{max-width:900px;margin:0 auto;padding:40px 20px 72px}
+  header.hero,nav.toc,section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  header.hero{padding:28px;margin-bottom:24px}
+  .kicker{display:inline-block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;margin-bottom:12px}
+  h1{font-size:30px;line-height:1.25;margin:0 0 8px}.sub{color:var(--muted);margin:0}.meta{color:var(--muted);font-size:13px;margin-top:14px}
+  nav.toc{padding:18px 22px;margin-bottom:28px}nav.toc h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 10px}
+  nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+  nav.toc a:hover{border-bottom-color:var(--accent)}
+  section{padding:24px 28px;margin-bottom:20px}
+  h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:20px 0 8px}
+  p{margin:0 0 12px}ul,ol{margin:0 0 12px;padding-left:22px}li{margin:4px 0}
+  code{background:var(--code-bg);border-radius:5px;padding:1px 6px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+  pre{background:var(--code-bg);border-radius:10px;padding:14px 16px;overflow-x:auto;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.5}
+  pre code{background:none;padding:0}
+  table{width:100%;border-collapse:collapse;margin:8px 0 16px;font-size:15px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:13px;color:var(--muted);font-weight:600}tr:last-child td{border-bottom:none}
+  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+  .callout strong{display:block;margin-bottom:2px}
+  .flow{display:grid;gap:10px;margin:16px 0 8px}
+  .flow .step{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .flow .n{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:grid;place-items:center;margin-top:2px}
+  .flow .step b{display:block}.flow .step span{color:var(--muted);font-size:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}nav.toc ol{columns:1}h1{font-size:24px}section,header.hero{padding:20px}}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="kicker">DeepSeek Harness plugin</div>
+    <h1>Prompt refiner — Manual</h1>
+    <p class="sub">A composer button that rewrites the draft into a stronger prompt before you send it — using a model you choose.</p>
+    <div class="meta">Version 0.2.7 &nbsp;&middot;&nbsp; Updated 26 Dec 2026 &nbsp;&middot;&nbsp; Profile <code>desktop</code> (link install)</div>
+  </header>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#flow">Request flow</a></li>
+      <li><a href="#usage">Usage</a></li>
+      <li><a href="#confirm">The Confirm button</a></li>
+      <li><a href="#levels">Levels</a></li>
+      <li><a href="#rules">What it does and does not do</a></li>
+      <li><a href="#limits">Requirements and limits</a></li>
+      <li><a href="#settings">Settings page</a></li>
+      <li><a href="#logging">Enchant log</a></li>
+      <li><a href="#trouble">Troubleshooting</a></li>
+      <li><a href="#dev">For developers</a></li>
+      <li><a href="#install">Install / update</a></li>
+      <li><a href="#security">Security &amp; privacy</a></li>
+    </ol>
+  </nav>
+
+  <section id="overview">
+    <h2>1. Overview</h2>
+    <p><strong>Prompt refiner</strong> adds a control to the composer. It rewrites the draft into a more complete, checkable instruction by calling a model you pick, then replaces the draft (with an undo chip).</p>
+    <ul>
+      <li><strong>Host</strong> — owns model credentials and is the only place that calls <code>ctx.llm.stream()</code> (or a custom OpenAI-compatible endpoint).</li>
+      <li><strong>Client</strong> — the split control in the composer and the Settings section; reads the draft with <code>useInput</code>, writes the result with <code>inputActions.setDraft</code>.</li>
+    </ul>
+    <p>No database, no transcript access, no workspace reads. Only the draft it is given.</p>
+  </section>
+
+  <section id="flow">
+    <h2>2. Request flow</h2>
+    <div class="flow">
+      <div class="step"><div class="n">1</div><div><b>Type a draft</b><span>The composer exposes it through <code>useInput</code>.</span></div></div>
+      <div class="step"><div class="n">2</div><div><b>Press the wand</b><span>Uses the remembered level and the route resolved from Settings defaults.</span></div></div>
+      <div class="step"><div class="n">3</div><div><b>Client posts</b><span><code>POST /api/prompt-refiner</code> with <code>{ text, level, provider, model, sessionId, customProviderId? }</code></span></div></div>
+      <div class="step"><div class="n">4</div><div><b>Host builds the system prompt</b><span>Level rules plus either the built-in ten headings or your custom headings.</span></div></div>
+      <div class="step"><div class="n">5</div><div><b>Model answers</b><span>A DSH route through <code>ctx.llm.stream()</code>, or a custom endpoint through <code>fetch</code>.</span></div></div>
+      <div class="step"><div class="n">6</div><div><b>Replace the draft</b><span>Result written with <code>inputActions.setDraft</code>; the previous text stays in the undo chip. When logging is on, one record is appended.</span></div></div>
+    </div>
+    <div class="callout">
+      <strong>Why a session id</strong>
+      Providers such as <code>opencode-go</code> require the <code>x-opencode-session</code> header on every request. The client sends the current conversation id and the host forwards it as <code>sessionId</code>; without it the provider answers <code>400 MissingSessionID</code>.
+    </div>
+  </section>
+
+  <section id="usage">
+    <h2>3. Usage</h2>
+    <ol>
+      <li>Type a draft in the composer.</li>
+      <li>Press the <strong>wand</strong> — the enchant runs immediately and replaces the draft.</li>
+      <li>Press <strong>↩</strong> to restore the previous draft (the chip stays until you press it or enchant again).</li>
+      <li>Press the <strong>caret</strong> to open the <strong>Level and model</strong> panel, pick a level and a model, then press <strong>Confirm</strong>.</li>
+    </ol>
+    <p>If the wand fails, the panel opens with the reason and the draft is left untouched.</p>
+  </section>
+
+  <section id="confirm">
+    <h2>4. The Confirm button</h2>
+    <p>The panel button only <strong>confirms</strong> a choice: level and model are applied to the preferences the moment you pick them, so confirming just closes the panel. It never calls the model and never edits the draft. The wand is the only control that spends a model call.</p>
+    <div class="callout warn"><strong>Rule of thumb</strong>Panel = choose values · Wand = run the enchant.</div>
+  </section>
+
+  <section id="levels">
+    <h2>5. Levels</h2>
+    <table>
+      <thead><tr><th>Level</th><th>What it changes</th><th>Typical length</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Light</strong></td><td>Fixes wording and order, keeps every fact, adds no sections.</td><td>Close to the draft</td></tr>
+        <tr><td><strong>Standard</strong> (Level 2)</td><td>Uses five headings: Goal, Context, Scope / Deferred, Acceptance, Final report.</td><td>2–4× the draft</td></tr>
+        <tr><td><strong>Deep</strong> (Level 3)</td><td>Uses the original ten headings plus evidence rules, phases and gates, owner-per-file splits, acceptance checks, a failure policy, and the final-report shape.</td><td>5× or more</td></tr>
+      </tbody>
+    </table>
+    <p>Default level is Standard. Standard's built-in headings are Goal, Context, Scope / Deferred, Acceptance, Final report. Deep keeps the original ten headings: goal, context, scope and prohibitions, evidence rules, phases, subagent split, output shape, acceptance, failure policy, final report. Each level can be edited separately in Settings.</p>
+  </section>
+
+  <section id="rules">
+    <h2>6. What it does and does not do</h2>
+    <div class="grid2">
+      <div>
+        <h3>Does</h3>
+        <ul>
+          <li>Keeps correct names, paths and wording from the draft.</li>
+          <li>Writes in the draft's language.</li>
+          <li>Adds an “ask firstâ€ instruction when a needed fact is missing.</li>
+          <li>Keeps the previous draft for undo.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Does not</h3>
+        <ul>
+          <li>Invent paths, commands, accounts or numbers.</li>
+          <li>Copy file contents into the prompt.</li>
+          <li>Read the session, the transcript or the workspace.</li>
+          <li>Store drafts on a server (unless logging is enabled locally).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits">
+    <h2>7. Requirements and limits</h2>
+    <ul>
+      <li>At least one configured provider/model (Settings → Models), or a custom provider added in the plugin's Settings.</li>
+      <li>All model calls run on the Host; the browser never sees an API key.</li>
+      <li>A draft longer than <strong>24,000 characters</strong> is refused.</li>
+      <li>One request is bounded at <strong>180 seconds</strong> and a per-level output cap: light 1,400 / standard 4,000 / deep 9,000 tokens.</li>
+      <li>The result replaces the whole draft, including inline reference chips.</li>
+    </ul>
+    <h3>DSH compatibility</h3>
+    <ul>
+      <li>Supports DSH <strong>0.2.x</strong> and <strong>0.3.x</strong>.</li>
+      <li>DSH 0.3.x provides the model catalog through <code>remote.models.catalog()</code> (looked up with <code>ctx.get('remote.models')</code>).</li>
+      <li>When <code>remote.models</code> or its <code>catalog()</code> is absent, the plugin falls back to <code>remote.session.modelCatalog()</code> for DSH 0.2.x.</li>
+      <li>The client <code>inject</code> list still includes only <code>remote.session</code>, so the bundle activates on both 0.2.x and 0.3.x.</li>
+      <li>Covered by <code>_verify/prompt-refiner/test-client-030.mjs</code> for both catalog shapes.</li>
+    </ul>
+  </section>
+
+  <section id="settings">
+    <h2>8. Settings page</h2>
+    <p>Open <strong>Settings → Prompt refiner</strong>. Everything is stored on the Host at <code>~/.dsh/prompt-refiner/settings.json</code> and applies to every session of this profile.</p>
+    <h3>Saving changes</h3>
+    <ul>
+      <li>Editing Guard rules, Custom headings or any other setting shows <strong>Unsaved changes</strong>; nothing is applied until you press <strong>Save settings</strong>.</li>
+      <li>The Save bar stays sticky at the bottom of the settings page; <strong>Discard changes</strong> restores the last saved values.</li>
+      <li>Save is disabled when there are no changes (dimmed with a not-allowed cursor). Once Save succeeds, the values apply to real enchants.</li>
+      <li>Settings saves are atomic (temp file then rename) with a <code>settings.json.bak</code> backup when the previous file has no plaintext keys; refreshing or closing the page with unsaved changes shows a warning.</li>
+    </ul>
+    <h3>Default model</h3>
+    <p>The provider/model the composer uses when a new session mounts; the panel can still override it per run. The list merges models DSH already knows with models from your custom providers.</p>
+    <h3>Custom providers (OpenAI-compatible)</h3>
+    <ul>
+      <li>Name, Base URL (ending in <code>/v1</code>), API key, and model ids (comma separated).</li>
+      <li>The API key is <strong>optional</strong> — leave it empty for a local model server (Ollama/LM Studio/vLLM) that needs no auth; no <code>Authorization</code> header is sent.</li>
+      <li><strong>Test</strong> uses the current draft values (base URL, API key, models) for one short completion to <code>/chat/completions</code>, so it works before you press Save.</li>
+      <li>The key is stored in the <strong>DSH credential store</strong> (record <code>dsh-prompt-refiner/&lt;provider-id&gt;</code>), never in <code>settings.json</code>, and the browser gets an empty field with a "keep the stored key" hint. Legacy plaintext keys migrate on Save; <code>apiKeyEnv</code> is still supported and local servers need no key.</li>
+    </ul>
+    <h3>Custom headings</h3>
+    <ul>
+      <li><strong>Standard headings</strong> — default: Goal, Context, Scope / Deferred, Acceptance, Final report. Type one heading per line (up to 24).</li>
+      <li><strong>Deep headings</strong> — default: the original ten headings (goal, context, scope and prohibitions, evidence rules, phases, subagent split, output shape, acceptance, failure policy, final report).</li>
+      <li>Defaults appear as real values in the textareas so they can be edited; an empty list restores that level's default.</li>
+      <li>Only Standard (Level 2) and Deep (Level 3) use headings; Light does not.</li>
+    </ul>
+    <h3>Guard rules</h3>
+    <ul>
+      <li>A new textarea holds five default rules: never guess or invent; move only facts from the raw text; put <code>[ระบุเพิ่มเติม]</code> when information is missing; list ambiguous choices; write “ความเข้าใจของฉัน” in one or two sentences before the full version.</li>
+      <li>The Host injects Guard rules <strong>before the headings</strong> in the system prompt.</li>
+      <li>When Guard rules are enabled, they take precedence over the general “no preamble” instruction where needed: a short “ความเข้าใจของฉัน” statement, questions, or choices required by Guard rules are allowed, but unrelated commentary and a surrounding code fence are still forbidden.</li>
+      <li>Checkboxes choose whether it applies to <strong>Standard</strong> and <strong>Deep</strong> (both are checked by default). Light does not receive Guard rules.</li>
+    </ul>
+    <h3>Stop an active enchant</h3>
+    <p>While an enchant is running, a <strong>Stop</strong> button cancels the request immediately (AbortSignal travels to the Host and the model call); the draft stays unchanged.</p>
+  </section>
+
+  <section id="logging">
+    <h2>9. Enchant log</h2>
+    <p>Settings → Prompt refiner → Enchant log (default: <strong>off</strong>).</p>
+    <table>
+      <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>Folder</td><td>Empty = <code>~/.dsh/prompt-refiner/logs</code>; the folder must be under the home directory or workspace. Press <strong>Choose folder…</strong> to browse in-app, or <strong>Open log folder</strong> to open the saved folder in the OS file manager and show its real path.</td></tr>
+        <tr><td>File type</td><td><code>.jsonl</code> (recommended) · <code>.md</code> · both.</td></tr>
+        <tr><td>Log title</td><td>Written into every record for easy filtering.</td></tr>
+        <tr><td>Max characters</td><td>Longer text keeps head, tail and a <code>sha256</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>One record holds time, title, level, provider, model, session id, character counts, <code>before</code> / <code>after</code>, <code>flags</code> and <code>pendingFields</code>. Both fields count <code>[ระบุเพิ่มเติม]</code> and <code>[รอระบุเพิ่มเติม]</code> slots (both marker spellings) from the full output before truncation so rule effectiveness can be checked later. Files rotate monthly (<code>YYYY-MM.jsonl</code>).</p>
+    <div class="callout warn"><strong>Privacy</strong>Prompts may contain secrets. Keep the log folder out of git, and enable logging only when needed.</div>
+  </section>
+
+  <section id="trouble">
+    <h2>10. Troubleshooting</h2>
+    <h3><code>400 MissingSessionID</code></h3>
+    <p>The provider needs <code>x-opencode-session</code> but the request had no session id — usually an older client/host build still running. Refresh the page; after editing <code>index.js</code>, reload the plugin (toggle the bundle or restart DSH).</p>
+    <h3>"The model list is unavailable."</h3>
+    <p>Check that a provider is configured under Settings → Models and its credential still works.</p>
+    <h3>Buttons are disabled</h3>
+    <p>The control is disabled while an enchant runs, while the composer is busy streaming, or when the draft is empty.</p>
+  </section>
+
+  <section id="dev">
+    <h2>11. For developers</h2>
+    <table>
+      <thead><tr><th>File</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.js</code></td><td>Host: enchant route, settings store, provider test, log writer, three system prompts.</td></tr>
+        <tr><td><code>client.js</code></td><td>Client: composer control, panel, Settings section, custom-provider groups.</td></tr>
+        <tr><td><code>locale/*.json</code></td><td>Plugin page title/description/detail.</td></tr>
+        <tr><td><code>docs/</code></td><td>Thai and English manuals, install guides, plugin detail.</td></tr>
+      </tbody>
+    </table>
+    <h3>Routes</h3>
+    <pre><code>POST /api/prompt-refiner          enchant (text, level, provider, model, sessionId, customProviderId?)
+GET  /api/prompt-refiner/settings read defaults (keys redacted)
+PUT  /api/prompt-refiner/settings merge + persist
+POST /api/prompt-refiner/test     probe a route or a custom provider</code></pre>
+    <h3>Reload rules</h3>
+    <ul>
+      <li><code>client.js</code> → refresh the page.</li>
+      <li><code>index.js</code> → toggle the bundle off/on, or restart DSH.</li>
+      <li>Settings live in <code>~/.dsh/prompt-refiner/settings.json</code> (mode 0600); custom API keys live in the DSH credential store as records <code>dsh-prompt-refiner/&lt;id&gt;</code>.</li>
+    </ul>
+  </section>
+
+  <section id="install">
+    <h2>12. Install / update</h2>
+    <ol>
+      <li>Keep the folder at <code>&lt;workspace&gt;\plugins\prompt-refiner</code>.</li>
+      <li>Register it in the <code>desktop</code> profile with <code>plugin_manager</code> (install_bundle, absolute folder path); the dependency becomes <code>link:</code>.</li>
+      <li>Confirm the row <code>include:prompt-refiner</code> is <code>active</code>.</li>
+      <li>Enable the Settings page profile row (<code>ui-settings</code>) so the section is reachable.</li>
+      <li>Full steps: <a href="install-en.html">install-en.html</a> (English) · <a href="install-th.html">install-th.html</a> (Thai).</li>
+    </ol>
+  </section>
+
+  <section id="security">
+    <h2>13. Security &amp; privacy</h2>
+    <ul>
+      <li>Every route requires the <code>x-prompt-refiner: 1</code> header and refuses cross-origin requests (CSRF guard).</li>
+      <li>The folder picker (<code>/browse</code>) and log destination are limited to the home directory or workspace; drive roots, system directories, and symlinks/junctions that escape those roots are refused.</li>
+      <li>Custom providers: http(s) only, no credentials embedded in the URL, metadata hosts blocked, and raw response bodies are never echoed.</li>
+      <li>One enchant per session every 2 seconds.</li>
+      <li>API keys live in the DSH credential store (record <code>dsh-prompt-refiner/&lt;id&gt;</code>) or a named environment variable (<code>apiKeyEnv</code>) — never in <code>settings.json</code> and never returned to the browser. If the credential store is unavailable, a plaintext fallback is not written.</li>
+      <li>Prompt text is sent to the provider you select, and — when logging is on — stored as local text files.</li>
+    </ul>
+  </section>
+
+  <footer>Prompt refiner 0.2.7 &middot; Stored in the project at <code>plugins/dsh-prompt-refiner/docs/manual-en.html</code></footer>
+</div>
+</body>
+</html>

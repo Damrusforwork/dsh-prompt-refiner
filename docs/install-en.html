@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Prompt refiner — step by step</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--ink:#1c1f24;--muted:#5b6470;--line:#e3e7ee;--accent:#4d6bfe;--accent-soft:#eef1ff;--warn:#8a5a00;--warn-bg:#fff6e5;--code:#f1f3f7;--r:12px}
+  @media (prefers-color-scheme:dark){:root{--bg:#14161a;--card:#1b1e24;--ink:#e7eaf0;--muted:#a3adbb;--line:#2b303a;--accent:#8aa0ff;--accent-soft:#232a44;--warn:#ffcf7a;--warn-bg:#332a17;--code:#222733}}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;line-height:1.65}
+  .wrap{max-width:860px;margin:0 auto;padding:40px 20px 72px}
+  header,section,footer.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px 28px;margin-bottom:20px}
+  h1{font-size:26px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 8px}
+  h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 6px}
+  p{margin:0 0 10px}ol,ul{margin:0 0 10px;padding-left:22px}li{margin:4px 0}
+  code{background:var(--code);border-radius:5px;padding:1px 6px;font-family:ui-monospace,Consolas,monospace;font-size:.9em}
+  pre{background:var(--code);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5}
+  pre code{background:none;padding:0}
+  .step{display:grid;grid-template-columns:34px 1fr;gap:12px;margin:10px 0 18px}
+  .n{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:14px;margin-top:2px}
+  .box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+  .box h3{margin-top:0}
+  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+  .callout.warn{border-left-color:var(--warn);background:var(--warn-bg)}
+  .callout strong{display:block;margin-bottom:2px}
+  table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:13px}
+  footer.card{color:var(--muted);font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Install Prompt refiner — step by step</h1>
+    <p class="sub">Windows + DeepSeek Harness Desktop (profile <code>desktop</code>)</p>
+    <p class="sub">Version 0.2.7 &middot; 26 Dec 2026</p>
+  </header>
+
+  <section>
+    <h2>Step 0 — Prerequisites</h2>
+    <div class="box">
+      <h3>Checklist</h3>
+      <ul>
+        <li>DeepSeek Harness Desktop is running with the <code>desktop</code> profile.</li>
+        <li>The plugin folder exists at <code>&lt;workspace&gt;\plugins\prompt-refiner</code>.</li>
+        <li>At least one model is configured under <strong>Settings → Models</strong> (or add a custom provider later).</li>
+        <li>The Settings page can be enabled (step 4).</li>
+      </ul>
+    </div>
+    <div class="callout"><strong>Note</strong>This plugin installs as a <em>link</em> from a local folder, not from npm — edits take effect without a build.</div>
+  </section>
+
+  <section>
+    <h2>Step 1 — Place the folder</h2>
+    <p>Recommended location inside your workspace:</p>
+    <pre><code>&lt;workspace&gt;\plugins\prompt-refiner</code></pre>
+    <p>Required entries: <code>index.js</code>, <code>client.js</code>, <code>cordis.patch.yml</code>, <code>locale/</code>, <code>docs/</code>, <code>package.json</code>.</p>
+  </section>
+
+  <section>
+    <h2>Step 2 — Register it in the profile</h2>
+    <div class="step"><div class="n">1</div><div><b>Through the in-app plugin manager</b>
+      <p>Call <code>plugin_manager</code> with <code>action: "install_bundle"</code> and the <strong>absolute folder path</strong> as <code>target</code>:</p>
+      <pre><code>{ "action": "install_bundle",
+  "target": "&lt;workspace&gt;/plugins/dsh-prompt-refiner" }</code></pre>
+      <p>Result: the profile <code>package.json</code> gains a <code>link:…</code> dependency and the bundle name in <code>dsh.profile.bundles</code>.</p></div></div>
+    <div class="step"><div class="n">2</div><div><b>Through the CLI (alternative)</b>
+      <pre><code>dsh plugin --profile desktop add &lt;workspace&gt;\plugins\prompt-refiner</code></pre>
+      <p>Requires <code>dsh</code> on PATH (the Desktop app ships its own CLI).</p></div></div>
+  </section>
+
+  <section>
+    <h2>Step 3 — Verify it loaded</h2>
+    <ul>
+      <li>Run <code>plugin_manager</code> with <code>action: "list_plugins"</code> and find <code>include:prompt-refiner</code>.</li>
+      <li>It must show <code>enabled: true</code> and <code>fiberPhase: "active"</code>.</li>
+      <li>If missing: check <code>package.json</code> for <code>"type": "module"</code> and <code>dsh.bundle.patch</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Step 4 — Enable the Settings page</h2>
+    <p>This profile had the Settings shell disabled. Edit <code>C:\Users\&lt;user&gt;\.dsh\profiles\desktop\cordis.patch.yml</code>:</p>
+    <pre><code>- id: ui-settings
+  name: "@deepseek-ai/dsh-client-ui-settings"
+  config:
+    enabled: true</code></pre>
+    <p>Save, then hard-refresh the page (Ctrl+Shift+R). A <strong>Prompt refiner</strong> section appears inside Settings.</p>
+  </section>
+
+  <section>
+    <h2>Step 5 — Configure the defaults</h2>
+    <ol>
+      <li><strong>Default model</strong> — the provider/model a new session starts with.</li>
+      <li><strong>Custom providers</strong> (optional) — name, base URL (<code>…/v1</code>), API key, model ids, then <strong>Test</strong>.</li>
+      <li><strong>Custom headings</strong> — toggle on, one heading per line (empty = built-in ten).</li>
+      <li><strong>Enchant log</strong> — enable, choose folder, file type, title and max characters.</li>
+      <li>Press <strong>Save settings</strong> — stored at <code>~/.dsh/prompt-refiner/settings.json</code>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Step 6 — First run</h2>
+    <ol>
+      <li>Open a new chat and type a draft.</li>
+      <li>Press the <strong>wand</strong> — the draft is rewritten.</li>
+      <li>Press <strong>↩</strong> — the previous draft returns.</li>
+      <li>Press the <strong>caret</strong>, pick a level/model, then <strong>Confirm</strong> (no model call).</li>
+      <li>With logging on, inspect <code>~/.dsh/prompt-refiner/logs/YYYY-MM.jsonl</code>.</li>
+    </ol>
+    <div class="callout warn"><strong>If you see 400 MissingSessionID</strong>Refresh the page; after editing <code>index.js</code>, toggle the bundle or restart DSH.</div>
+  </section>
+
+  <section>
+    <h2>Step 7 — Update / uninstall</h2>
+    <table>
+      <thead><tr><th>Task</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td>Edit <code>client.js</code></td><td>Refresh the page.</td></tr>
+        <tr><td>Edit <code>index.js</code></td><td>Toggle the bundle off/on, or restart DSH.</td></tr>
+        <tr><td>Uninstall</td><td><code>plugin_manager</code> → <code>remove_bundle</code> with target <code>dsh-prompt-refiner</code>.</td></tr>
+        <tr><td>Reset data</td><td>Delete <code>~/.dsh/prompt-refiner/settings.json</code> and the <code>logs</code> folder.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer class="card">Manual: <code>docs/manual-en.html</code> · Thai: <code>docs/manual-th.html</code></footer>
+</div>
+</body>
+</html>
