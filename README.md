@@ -6,6 +6,8 @@ Three levels — Light, Standard, and Deep — with a model you choose, per-leve
 
 [English](README.md) · [ไทย](README_TH.md)
 
+> This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+
 ---
 
 ## 🔗 Visual demo
@@ -84,7 +86,7 @@ The plugin's built-in Guard rules text is **Thai** (five rules, shown in the scr
 
 ## Quick start
 
-1. Install the plugin from its local folder (see **Install** below) and reload DeepSeek Harness.
+1. Install the plugin from GitHub or its local folder (see **Install** below) and reload DeepSeek Harness.
 2. Open **Settings → Prompt refiner** to choose your default model, providers, headings, Guard rules and log preferences, then press **Save settings**.
 3. Type a draft in the composer. Press the **wand** to enchant, the **caret** to choose a level/model, or **↩ / Stop** to undo or cancel.
 4. Optionally inspect the enchant log under **Settings → Prompt refiner → Enchant log**.
@@ -98,10 +100,31 @@ The plugin's built-in Guard rules text is **Thai** (five rules, shown in the scr
 
 ## Install
 
-Local folder (desktop app → Plugins → Add plugin, or `plugin_manager` `install_bundle` with the absolute folder path), then reload DSH.
+No npm package is published for this repository; install it from the GitHub source or from a local folder.
+
+### Install from GitHub
+
+```bash
+dsh plugin --profile web add github:Damrusforwork/dsh-prompt-refiner
+```
+
+Replace `web` with your DSH profile name if needed (for example `desktop`), then reload DSH.
+
+### Install from a local folder
+
+Desktop app → Plugins → Add plugin, or `plugin_manager` `install_bundle` with the absolute folder path, then reload DSH.
 
 Full guides: [`docs/install-en.html`](docs/install-en.html) · [`docs/install-th.html`](docs/install-th.html)  
 Manuals: [`docs/manual-en.html`](docs/manual-en.html) · [`docs/manual-th.html`](docs/manual-th.html)
+
+## Permissions & external services
+
+- **Network** — The Host sends your draft and the system prompt only to the model provider you select: the built-in DSH model, or a custom OpenAI-compatible endpoint you configure. Custom endpoints must use http(s). The plugin itself does not add telemetry, analytics, or other third-party calls.
+- **Credentials** — Custom-provider API keys are stored in the DSH credential store (`dsh-prompt-refiner/<id>` records) or read from the environment variable named by `apiKeyEnv`. Keys are never written to `settings.json`, returned to the browser, or sent anywhere except the configured provider. Local providers can leave the API key empty; legacy plaintext keys migrate to the credential store on Save.
+- **Filesystem** — The Host reads and writes only its own data under `~/.dsh/prompt-refiner/` (`settings.json`, `settings.json.bak`, and logs) plus the log folder you explicitly choose. The folder picker and log destination are restricted to your home directory or workspace, with symlink/junction checks, and the picker reads directory names only. The plugin does not request admin or system-wide access.
+- **Draft access** — The Client reads the composer draft and, after enchant, replaces it via the DSH composer action. The previous draft stays in the composer's Undo chip; Stop does not alter the draft.
+- **Logging (opt-in)** — Disabled by default. When enabled, logs include the before/after draft text (truncated at `maxChars`), provider/model metadata, and Guard counts. Logs may contain secrets — keep the log folder out of git and enable logging only when needed.
+- **Browser / API security** — Requests go only to same-origin Host routes, require the `x-prompt-refiner: 1` CSRF header, reject cross-origin requests, and are rate-limited to one enchant per session every two seconds. Raw provider response bodies are never echoed back.
 
 ## How it works
 

@@ -6,6 +6,8 @@
 
 [English](README.md) · ไทย
 
+> This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+
 ---
 
 ## 🔗 ภาพตัวอย่างการใช้งาน
@@ -63,7 +65,7 @@
 
 ## เริ่มต้นใช้งาน
 
-1. ติดตั้งปลั๊กอินจากโฟลเดอร์ภายในเครื่อง (ดู **การติดตั้ง** ด้านล่าง) แล้วโหลด DeepSeek Harness ใหม่
+1. ติดตั้งปลั๊กอินจาก GitHub หรือโฟลเดอร์ภายในเครื่อง (ดู **การติดตั้ง** ด้านล่าง) แล้วโหลด DeepSeek Harness ใหม่
 2. เปิด **Settings → Prompt refiner** ตั้งโมเดลเริ่มต้น ผู้ให้บริการ หัวข้อ Guard rules และการบันทึก log แล้วกด **Save settings**
 3. พิมพ์ prompt ร่างในช่องพิมพ์ กด **ไม้กายสิทธิ์** เพื่อ enchant, กด **ลูกศร** เพื่อเลือกระดับ/โมเดล หรือกด **↩ / Stop** เพื่อย้อนกลับ/ยกเลิก
 4. ตรวจดู enchant log ได้ที่ **Settings → Prompt refiner → Enchant log**
@@ -77,10 +79,31 @@
 
 ## การติดตั้ง
 
-ติดตั้งจากโฟลเดอร์ภายในเครื่อง (desktop app → Plugins → Add plugin หรือใช้ `plugin_manager` action `install_bundle` กับ absolute path ของโฟลเดอร์) แล้วโหลด DSH ใหม่
+ยังไม่ได้เผยแพร่แพ็กเกจนี้บน npm; ติดตั้งจาก GitHub source หรือจากโฟลเดอร์ภายในเครื่อง
+
+### ติดตั้งจาก GitHub
+
+```bash
+dsh plugin --profile web add github:Damrusforwork/dsh-prompt-refiner
+```
+
+ถ้าใช้โปรไฟล์อื่นให้เปลี่ยน `web` เป็นชื่อ profile ของคุณ (เช่น `desktop`) แล้วโหลด DSH ใหม่
+
+### ติดตั้งจากโฟลเดอร์ภายในเครื่อง
+
+Desktop app → Plugins → Add plugin หรือใช้ `plugin_manager` action `install_bundle` กับ absolute path ของโฟลเดอร์ แล้วโหลด DSH ใหม่
 
 คู่มือติดตั้ง: [`docs/install-th.html`](docs/install-th.html) · [`docs/install-en.html`](docs/install-en.html)  
 คู่มือใช้งาน: [`docs/manual-th.html`](docs/manual-th.html) · [`docs/manual-en.html`](docs/manual-en.html)
+
+## สิทธิ์การเข้าถึงและบริการภายนอก
+
+- **เครือข่าย** — Host ส่ง prompt ร่างและ system prompt ไปยังผู้ให้บริการโมเดลที่คุณเลือกเท่านั้น: โมเดล DSH ที่มีในระบบ หรือ custom endpoint แบบ OpenAI-compatible ที่คุณตั้งค่าเอง; endpoint ต้องเป็น http(s) เท่านั้น ปลั๊กอินไม่มี telemetry, analytics หรือการเรียก third-party อื่นเพิ่มเติม
+- **ข้อมูลรับรอง** — API key ของ custom provider เก็บใน DSH credential store (record `dsh-prompt-refiner/<id>`) หรืออ่านจาก environment variable ที่ระบุใน `apiKeyEnv` — ไม่เขียนลง `settings.json` ไม่ส่งกลับ browser และไม่ส่งไปที่อื่นนอกจาก provider ที่ตั้งไว้; local provider เว้นว่างคีย์ได้ และคีย์ plaintext เก่าจะย้ายเข้า credential store เมื่อ Save
+- **ไฟล์ในเครื่อง** — Host อ่านและเขียนเฉพาะข้อมูลของตัวเองใต้ `~/.dsh/prompt-refiner/` (`settings.json`, `settings.json.bak` และ log) รวมถึงโฟลเดอร์ log ที่คุณเลือก ตัวเลือกโฟลเดอร์และปลายทาง log จำกัดอยู่ใต้ home หรือ workspace พร้อมตรวจ symlink/junction และตัวเลือกโฟลเดอร์อ่านเฉพาะรายชื่อโฟลเดอร์ ปลั๊กอินไม่ขอสิทธิ์ admin หรือทั้งระบบ
+- **การเข้าถึง draft** — Client อ่าน draft จากช่องพิมพ์ และหลัง enchant แทนที่ draft ผ่าน action ของ DSH composer; draft เดิมเก็บไว้ที่ Undo chip; Stop ไม่แก้ draft
+- **log (เลือกเปิด)** — ปิดเป็นค่าเริ่มต้น เมื่อเปิดจะบันทึกข้อความ draft ก่อน/หลัง (ตัดที่ `maxChars`), metadata provider/model และจำนวน Guard; log อาจมีข้อมูลลับ — เก็บนอก git และเปิดใช้เมื่อจำเป็นเท่านั้น
+- **Browser / API** — คำขอไปยัง same-origin Host routes เท่านั้น ต้องมี header `x-prompt-refiner: 1`, ปฏิเสธ cross-origin และจำกัดหนึ่ง enchant ต่อ session ทุก 2 วินาที; ไม่สะท้อน raw response body กลับ
 
 ## การทำงาน
 
