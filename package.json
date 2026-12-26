@@ -1,6 +1,6 @@
 {
   "name": "dsh-prompt-refiner",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "private": true,
   "type": "module",
   "description": "DeepSeek Harness plugin: rewrite the composer draft into a stronger prompt at three levels, using a model you pick.",

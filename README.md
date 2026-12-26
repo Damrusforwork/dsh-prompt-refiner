@@ -1,4 +1,4 @@
-# dsh-prompt-refiner · Prompt refiner (v0.2.7)
+# dsh-prompt-refiner · Prompt refiner (v0.2.8)
 
 **A DeepSeek Harness plugin that turns a rough composer draft into a stronger prompt in one click.**
 
@@ -57,9 +57,30 @@ Enable logging, choose a folder (or **Open log folder**), and select JSONL, Mark
 - **Undo and Stop** — Undo restores the previous draft; Stop cancels an active enchant request without changing the draft.
 - **OpenAI-compatible providers** — add a name, base URL, API key, API-key env var, and model ids, with a **Test** button. Test uses the unsaved draft values, so a new provider can be tested before Save.
 - **Credential store** — custom-provider API keys are stored in the DSH credential store (`dsh-prompt-refiner/<id>` records), not in `settings.json`. Legacy plaintext keys migrate on Save; `apiKeyEnv` remains supported, and local providers can leave the key empty.
-- **Optional enchant log** — one record per successful enchant in monthly JSONL/Markdown files. Each record includes `flags` and `pendingFields` counts (both count `[ระบุเพิ่มเติม]` and `[รอระบุเพิ่มเติม]`). A log write failure returns a warning with the successful text.
+- **Optional enchant log** — one record per successful enchant in monthly JSONL/Markdown files. Each record includes `flags` and `pendingFields` counts for `[[NEEDS_INFO]]` plus the legacy Thai markers `[ระบุเพิ่มเติม]` and `[รอระบุเพิ่มเติม]`. A log write failure returns a warning with the successful text.
 - **Settings safety** — settings saves are atomic (temp file then rename) with a backup when no legacy plaintext key is present; a corrupt `settings.json` is reported instead of silently resetting. Refreshing or closing the page with unsaved changes shows a warning.
 - **Security** — every route requires the `x-prompt-refiner: 1` header and refuses cross-origin requests. The folder picker and log destination are limited to the home directory or workspace (with symlink/junction checks); custom endpoints are http(s)-only and never echo raw response bodies.
+
+## Guard rules — English version
+
+The plugin's built-in Guard rules text is **Thai** (five rules, shown in the screenshot above). The English rules below are an optional translation for users who want to replace the Thai wording with English. Rule 3 uses the language-neutral marker `[[NEEDS_INFO]]`, so log counters do not depend on the language of the rest of the rule.
+
+```text
+1. Do not guess, do not invent information, and do not change my original intent under any circumstances.
+2. Move only information that is present in the source text into each section; use my own words as much as possible.
+3. When a section has no information, write "[[NEEDS_INFO]]" or ask me a brief question instead of making something up.
+4. If something can be interpreted in more than one way, list the options so I can choose.
+5. Before returning the full version, write "My understanding" in 1–2 sentences so I can check your interpretation.
+```
+
+### Replace the Thai defaults
+
+1. Open **Settings → Prompt refiner**.
+2. Find **Guard rules**, select and delete the five Thai lines, then paste the English five-rule block above.
+3. Keep **Apply to Standard** and/or **Apply to Deep** checked for the levels where the rules should run.
+4. Press **Save settings**.
+
+> **Log counters and the marker:** the optional enchant log counts `[[NEEDS_INFO]]` in model output for `flags` and `pendingFields`. For backward compatibility it also counts the legacy Thai markers `[ระบุเพิ่มเติม]` and `[รอระบุเพิ่มเติม]`. Keep `[[NEEDS_INFO]]` in rule 3 so the counters recognize missing-information fields; if you replace it with another marker, the prompt still works but the counters will not count that marker.
 
 ## Quick start
 

@@ -49,7 +49,7 @@
     <div class="kicker">DeepSeek Harness plugin</div>
     <h1>Prompt refiner — Manual</h1>
     <p class="sub">A composer button that rewrites the draft into a stronger prompt before you send it — using a model you choose.</p>
-    <div class="meta">Version 0.2.7 &nbsp;&middot;&nbsp; Updated 26 Dec 2026 &nbsp;&middot;&nbsp; Profile <code>desktop</code> (link install)</div>
+    <div class="meta">Version 0.2.8 &nbsp;&middot;&nbsp; Updated 26 Dec 2026 &nbsp;&middot;&nbsp; Profile <code>desktop</code> (link install)</div>
   </header>
 
   <nav class="toc">
@@ -198,7 +198,7 @@
     </ul>
     <h3>Guard rules</h3>
     <ul>
-      <li>A new textarea holds five default rules: never guess or invent; move only facts from the raw text; put <code>[ระบุเพิ่มเติม]</code> when information is missing; list ambiguous choices; write “ความเข้าใจของฉัน” in one or two sentences before the full version.</li>
+      <li>A new textarea holds five default rules: never guess or invent; move only facts from the raw text; put <code>[[NEEDS_INFO]]</code> when information is missing; list ambiguous choices; write “ความเข้าใจของฉัน” in one or two sentences before the full version. Rule 3 uses this language-neutral marker, while the default wording is Thai; replace the wording if desired and keep the marker for log counters.</li>
       <li>The Host injects Guard rules <strong>before the headings</strong> in the system prompt.</li>
       <li>When Guard rules are enabled, they take precedence over the general “no preamble” instruction where needed: a short “ความเข้าใจของฉัน” statement, questions, or choices required by Guard rules are allowed, but unrelated commentary and a surrounding code fence are still forbidden.</li>
       <li>Checkboxes choose whether it applies to <strong>Standard</strong> and <strong>Deep</strong> (both are checked by default). Light does not receive Guard rules.</li>
@@ -219,7 +219,7 @@
         <tr><td>Max characters</td><td>Longer text keeps head, tail and a <code>sha256</code>.</td></tr>
       </tbody>
     </table>
-    <p>One record holds time, title, level, provider, model, session id, character counts, <code>before</code> / <code>after</code>, <code>flags</code> and <code>pendingFields</code>. Both fields count <code>[ระบุเพิ่มเติม]</code> and <code>[รอระบุเพิ่มเติม]</code> slots (both marker spellings) from the full output before truncation so rule effectiveness can be checked later. Files rotate monthly (<code>YYYY-MM.jsonl</code>).</p>
+    <p>One record holds time, title, level, provider, model, session id, character counts, <code>before</code> / <code>after</code>, <code>flags</code> and <code>pendingFields</code>. Both fields count <code>[[NEEDS_INFO]]</code> and the legacy Thai markers <code>[ระบุเพิ่มเติม]</code> / <code>[รอระบุเพิ่มเติม]</code> from the full output before truncation so rule effectiveness can be checked later. Files rotate monthly (<code>YYYY-MM.jsonl</code>).</p>
     <div class="callout warn"><strong>Privacy</strong>Prompts may contain secrets. Keep the log folder out of git, and enable logging only when needed.</div>
   </section>
 
@@ -280,7 +280,7 @@ POST /api/prompt-refiner/test     probe a route or a custom provider</code></pre
     </ul>
   </section>
 
-  <footer>Prompt refiner 0.2.7 &middot; Stored in the project at <code>plugins/dsh-prompt-refiner/docs/manual-en.html</code></footer>
+  <footer>Prompt refiner 0.2.8 &middot; Stored in the project at <code>plugins/dsh-prompt-refiner/docs/manual-en.html</code></footer>
 </div>
 </body>
 </html>

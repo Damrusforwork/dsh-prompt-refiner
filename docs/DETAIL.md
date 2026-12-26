@@ -86,7 +86,7 @@ Stored on the Host at `~/.dsh/prompt-refiner/settings.json` (mode 0600) and shar
 - **Default model** — provider/model used when a new session mounts the composer; the panel can still override it.
 - **Custom providers** — OpenAI-compatible endpoints (name, base URL, API key, model ids) with a **Test** button. The API key is optional for local servers; keys are stored in the **DSH credential store** as `dsh-prompt-refiner/<provider-id>` records (never in `settings.json`) and never returned to the browser. Legacy plaintext keys migrate on Save; `apiKeyEnv` remains supported. **Test works on the unsaved draft values** (base URL, API key, models), so a new provider can be tested before Save.
 - **Custom headings** — two textareas, one per level: **Standard headings** (default: Goal, Context, Scope / Deferred, Acceptance, Final report) and **Deep headings** (default: the original ten headings). Defaults appear as real, editable values; an empty list restores that level's default. Light ignores headings.
-- **Guard rules** — a textarea with five default rules, optionally applied to Standard and/or Deep. The Host injects the rules into the system prompt **before the headings**. Light does not receive them. When applied, Guard rules take precedence over the general “no preamble” instruction for the short “ความเข้าใจของฉัน” statement, questions or choices they require; unrelated commentary and a code fence around the result are still forbidden.
+- **Guard rules** — a textarea with five default rules, optionally applied to Standard and/or Deep. The Host injects the rules into the system prompt **before the headings**. Light does not receive them. Rule 3 uses the language-neutral marker `[[NEEDS_INFO]]`; the Thai rule text can be replaced with another language as long as the marker is kept for log counters. When applied, Guard rules take precedence over the general “no preamble” instruction for the short “ความเข้าใจของฉัน” statement, questions or choices they require; unrelated commentary and a code fence around the result are still forbidden.
 - **Enchant log** — optional record per enchant.
 
 ## Enchant log
@@ -96,7 +96,7 @@ One record per successful enchant, written monthly so no file grows without boun
 - Folder: empty = `~/.dsh/prompt-refiner/logs`; the **Choose folder…** button browses directories in-app (up one level, use this folder), or type an absolute path. The folder must be inside the home directory or workspace; **Open log folder** opens it in the OS file manager and shows the real path.
 - File type: `.jsonl` (recommended), `.md`, or both.
 - Fields: `ts`, `title`, `level`, `provider`, `model`, `sessionId`, character counts, `before` / `after`, `flags` and `pendingFields`.
-- `flags` and `pendingFields` both count guard markers in the full output: `[ระบุเพิ่มเติม]` plus `[รอระบุเพิ่มเติม]`. Both are counted before truncation.
+- `flags` and `pendingFields` both count guard markers in the full output: `[[NEEDS_INFO]]` plus the legacy Thai markers `[ระบุเพิ่มเติม]` and `[รอระบุเพิ่มเติม]`. Both are counted before truncation.
 - A log write failure still returns the enchanted text, with a `warning` in the response; the Client shows it instead of hiding the failure.
 - A corrupt or unreadable `settings.json` returns an error instead of silently falling back to defaults (only a missing file uses defaults).
 - Text longer than `maxChars` keeps head, tail and a `sha256`.
@@ -138,7 +138,7 @@ while pressing **Save** in Settings — the form would overwrite your edit.
     "deep": ["goal", "context", "scope and prohibitions", "evidence rules", "phases", "subagent split", "output shape", "acceptance", "failure policy", "final report"]
   },
   "guardRules": {
-    "text": "1. ห้ามเดา ห้ามแต่งเติมข้อมูล และห้ามเปลี่ยนเจตนาเดิมเด็ดขาด\n2. ย้ายเฉพาะข้อมูลที่มีในข้อความดิบไปลงแต่ละหัวข้อ ใช้คำของฉันให้มากที่สุด\n3. หัวข้อไหนไม่มีข้อมูล ให้ใส่ \"[ระบุเพิ่มเติม]\" หรือถามฉันกลับสั้นๆ แทนการคิดเอง\n4. จุดที่ตีความได้หลายทาง ให้ระบุเป็นข้อๆ ให้ฉันเลือก\n5. ก่อนส่งฉบับเต็ม ให้เขียน \"ความเข้าใจของฉัน\" 1-2 ประโยค เพื่อให้ฉันเช็กเจตนา",
+    "text": "1. ห้ามเดา ห้ามแต่งเติมข้อมูล และห้ามเปลี่ยนเจตนาเดิมเด็ดขาด\n2. ย้ายเฉพาะข้อมูลที่มีในข้อความดิบไปลงแต่ละหัวข้อ ใช้คำของฉันให้มากที่สุด\n3. หัวข้อไหนไม่มีข้อมูล ให้ใส่ \"[[NEEDS_INFO]]\" หรือถามฉันกลับสั้นๆ แทนการคิดเอง\n4. จุดที่ตีความได้หลายทาง ให้ระบุเป็นข้อๆ ให้ฉันเลือก\n5. ก่อนส่งฉบับเต็ม ให้เขียน \"ความเข้าใจของฉัน\" 1-2 ประโยค เพื่อให้ฉันเช็กเจตนา",
     "standard": true,
     "deep": true
   },

@@ -90,7 +90,7 @@ const DEFAULT_DEEP_HEADINGS = [
 const DEFAULT_GUARD_RULES = [
   '1. ห้ามเดา ห้ามแต่งเติมข้อมูล และห้ามเปลี่ยนเจตนาเดิมเด็ดขาด',
   '2. ย้ายเฉพาะข้อมูลที่มีในข้อความดิบไปลงแต่ละหัวข้อ ใช้คำของฉันให้มากที่สุด',
-  '3. หัวข้อไหนไม่มีข้อมูล ให้ใส่ "[ระบุเพิ่มเติม]" หรือถามฉันกลับสั้นๆ แทนการคิดเอง',
+  '3. หัวข้อไหนไม่มีข้อมูล ให้ใส่ "[[NEEDS_INFO]]" หรือถามฉันกลับสั้นๆ แทนการคิดเอง',
   '4. จุดที่ตีความได้หลายทาง ให้ระบุเป็นข้อๆ ให้ฉันเลือก',
   '5. ก่อนส่งฉบับเต็ม ให้เขียน "ความเข้าใจของฉัน" 1-2 ประโยค เพื่อให้ฉันเช็กเจตนา',
 ].join('\n')
@@ -523,11 +523,11 @@ function bounded(text, maxChars) {
 
 /**
  * Count guard-related markers in the model output.
- * Both fields cover the placeholder spellings the Guard rules can emit:
- * `[ระบุเพิ่มเติม]` and `[รอระบุเพิ่มเติม]`.
+ * Both fields count the language-neutral marker `[[NEEDS_INFO]]` and the
+ * legacy Thai placeholder spellings `[ระบุเพิ่มเติม]` and `[รอระบุเพิ่มเติม]`.
  */
 function countGuardFlags(text) {
-  const all = text.match(/\[(?:ระบุเพิ่มเติม|รอระบุเพิ่มเติม)\]/g)
+  const all = text.match(/\[\[NEEDS_INFO\]\]|\[(?:ระบุเพิ่มเติม|รอระบุเพิ่มเติม)\]/g)
   const count = all === null ? 0 : all.length
   return {
     flags: count,

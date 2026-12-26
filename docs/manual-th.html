@@ -171,7 +171,7 @@
     <div class="kicker">DeepSeek Harness plugin</div>
     <h1>Prompt refiner — คู่มือการใช้งาน</h1>
     <p class="sub">ปุ่มในช่องพิมพ์ที่เขียน prompt ร่างให้เป็น prompt ที่แข็งแรงขึ้น ก่อนกดส่ง — ด้วยโมเดลที่คุณเลือก</p>
-    <div class="meta">เวอร์ชัน 0.2.7 &nbsp;·&nbsp; อัปเดต 26 ธ.ค. 2026 &nbsp;·&nbsp; โปรไฟล์ <code>desktop</code> (link install)</div>
+    <div class="meta">เวอร์ชัน 0.2.8 &nbsp;·&nbsp; อัปเดต 26 ธ.ค. 2026 &nbsp;·&nbsp; โปรไฟล์ <code>desktop</code> (link install)</div>
   </header>
 
   <nav class="toc">
@@ -417,7 +417,7 @@ Content-Type: application/json
     </ul>
     <h3>Guard rules</h3>
     <ul>
-      <li>ช่อง textarea ใหม่ เก็บกติกา 5 ข้อเริ่มต้น: ห้ามเดา/แต่งเติม, ย้ายเฉพาะข้อมูลดิบ, ใส่ <code>[ระบุเพิ่มเติม]</code> เมื่อไม่มีข้อมูล, ระบุทางเลือกที่ตีความได้หลายทาง, เขียน “ความเข้าใจของฉัน” ก่อนส่งฉบับเต็ม</li>
+      <li>ช่อง textarea ใหม่ เก็บกติกา 5 ข้อเริ่มต้น: ห้ามเดา/แต่งเติม, ย้ายเฉพาะข้อมูลดิบ, ใส่ <code>[[NEEDS_INFO]]</code> เมื่อไม่มีข้อมูล, ระบุทางเลือกที่ตีความได้หลายทาง, เขียน “ความเข้าใจของฉัน” ก่อนส่งฉบับเต็ม — ข้อ 3 ใช้ marker กลางแทนข้อความเฉพาะภาษา; ถ้าแปล Guard rules เป็นภาษาอื่น ให้คง marker นี้ไว้เพื่อให้ log นับได้</li>
       <li>Host ฉีด Guard rules ไว้ <strong>ก่อนหัวข้อ headings</strong> ใน system prompt</li>
       <li>เมื่อเปิด Guard rules, กฎ Guard rules มีลำดับเหนือกว่าข้อกำหนดทั่วไปเรื่อง “ห้ามมีคำนำ” ในส่วนที่จำเป็น: อนุญาตให้มี “ความเข้าใจของฉัน” คำถามสั้น ๆ หรือตัวเลือกตาม Guard rules แต่ยังห้ามคำอธิบายที่ไม่เกี่ยวข้องและไม่ใส่ code fence ครอบผลลัพธ์</li>
       <li>มี checkbox เลือกใช้กับ <strong>Standard</strong> และ <strong>Deep</strong> (ค่าเริ่มต้นติ๊กทั้งคู่) — Light ไม่ได้รับ Guard rules</li>
@@ -438,7 +438,7 @@ Content-Type: application/json
         <tr><td>ตัวอักษรสูงสุด</td><td>ตัดข้อความที่ยาวเกิน โดยเก็บหัว 60% + ท้าย + <code>sha256</code></td></tr>
       </tbody>
     </table>
-    <p>หนึ่งระเบียนเก็บ: เวลา, หัวข้อ, ระดับ, provider, model, session, จำนวนตัวอักษร, <code>before</code> / <code>after</code>, <code>flags</code> และ <code>pendingFields</code> — ทั้งสองค่านับจำนวนช่อง <code>[ระบุเพิ่มเติม]</code> + <code>[รอระบุเพิ่มเติม]</code> (ทั้งสองรูปแบบ) จากข้อความผลลัพธ์เต็มก่อนตัดความยาว เพื่อตรวจย้อนหลังว่ากติกาได้ผลไหม — แยกไฟล์รายเดือน (<code>YYYY-MM.jsonl</code>) เพื่อไม่ให้ไฟล์เดียวบวมและค้นย้อนหลังง่าย</p>
+    <p>หนึ่งระเบียนเก็บ: เวลา, หัวข้อ, ระดับ, provider, model, session, จำนวนตัวอักษร, <code>before</code> / <code>after</code>, <code>flags</code> และ <code>pendingFields</code> — ทั้งสองค่านับ <code>[[NEEDS_INFO]]</code> และ marker ไทยเดิม <code>[ระบุเพิ่มเติม]</code> / <code>[รอระบุเพิ่มเติม]</code> จากข้อความผลลัพธ์เต็มก่อนตัดความยาว เพื่อตรวจย้อนหลังว่ากติกาได้ผลไหม — แยกไฟล์รายเดือน (<code>YYYY-MM.jsonl</code>) เพื่อไม่ให้ไฟล์เดียวบวมและค้นย้อนหลังง่าย</p>
     <div class="callout warn">
       <strong>ความเป็นส่วนตัว</strong>
       log อาจมีข้อมูลลับจาก prompt — เก็บนอก git หรือใส่ <code>.gitignore</code> และเปิดใช้เมื่อจำเป็นเท่านั้น
@@ -468,7 +468,7 @@ Content-Type: application/json
     </ul>
   </section>
 
-  <footer>Prompt refiner 0.2.7 · เอกสารนี้เก็บไว้ในโปรเจกต์ที่ <code>plugins\\dsh-prompt-refiner\\docs\\manual-th.html</code></footer>
+  <footer>Prompt refiner 0.2.8 · เอกสารนี้เก็บไว้ในโปรเจกต์ที่ <code>plugins\\dsh-prompt-refiner\\docs\\manual-th.html</code></footer>
 </div>
 </body>
 </html>

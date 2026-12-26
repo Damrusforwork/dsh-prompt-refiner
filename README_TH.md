@@ -1,4 +1,4 @@
-# dsh-prompt-refiner · Prompt refiner (v0.2.7)
+# dsh-prompt-refiner · Prompt refiner (v0.2.8)
 
 **ปลั๊กอิน DeepSeek Harness สำหรับเปลี่ยน prompt ร่างในช่องพิมพ์ให้เป็น prompt ที่แข็งแรงและชัดเจนขึ้นได้ในคลิกเดียว**
 
@@ -52,12 +52,12 @@
 
 - **3 ระดับ** — Light (ปรับถ้อยคำ), Standard (5 หัวข้อสั้น: Goal, Context, Scope / Deferred, Acceptance, Final report), Deep (10 หัวข้อชุดเดิม + กติกาหลักฐาน เฟส เจ้าของงาน และเกณฑ์ยอมรับ)
 - **หัวข้อกำหนดเองแยกรายระดับ** — Standard และ Deep มีช่องกรอกของตัวเอง ค่าเริ่มต้นแสดงเป็นข้อความจริงที่แก้ได้ ถ้าเว้นว่างจะกลับไปใช้ค่าเริ่มต้นของระดับนั้น — Light ไม่ใช้หัวข้อ
-- **Guard rules** — ช่องกติกา 5 ข้อถูกฉีดใน system prompt ก่อนหัวข้อ headings มี checkbox เลือกใช้กับ Standard และ Deep เมื่อเปิดใช้ Guard rules มีลำดับเหนือกว่ากฎทั่วไปเรื่อง “ห้ามมีคำนำ” สำหรับข้อความ “ความเข้าใจของฉัน” คำถาม หรือตัวเลือกที่ Guard rules กำหนด
+- **Guard rules** — ช่องกติกา 5 ข้อถูกฉีดใน system prompt ก่อนหัวข้อ headings ค่าเริ่มต้นเป็นภาษาไทยแต่ข้อ 3 ใช้ marker กลาง `[[NEEDS_INFO]]`; มี checkbox เลือกใช้กับ Standard และ Deep เมื่อเปิดใช้ Guard rules มีลำดับเหนือกว่ากฎทั่วไปเรื่อง “ห้ามมีคำนำ” สำหรับข้อความ “ความเข้าใจของฉัน” คำถาม หรือตัวเลือกที่ Guard rules กำหนด
 - **กด Save ชัดเจน** — เมื่อแก้ไขจะมีสถานะ **Unsaved changes** และค่าจะมีผลเมื่อกด **Save settings** เท่านั้น ปุ่ม Save จะจางและกดไม่ได้จนกว่าจะมีการเปลี่ยนแปลง; แถบติดด้านล่างมี **Discard changes** ด้วย
 - **Undo และ Stop** — Undo คืน prompt เดิม; Stop ยกเลิกคำขอ enchant ที่กำลังทำงานโดยไม่เปลี่ยน draft
 - **ผู้ให้บริการแบบ OpenAI-compatible** — กรอกชื่อ, Base URL, API key, ชื่อ env var ของ API key และ model ids พร้อมปุ่ม **Test** โดย Test ใช้ค่าจาก draft ที่ยังไม่ Save จึงทดสอบ provider ใหม่ก่อนบันทึกได้
 - **Credential store** — API key ของ custom provider ถูกเก็บใน DSH credential store (record `dsh-prompt-refiner/<id>`) ไม่เก็บใน `settings.json`; คีย์ plaintext จากเวอร์ชันเก่าจะย้ายตอน Save, ยังรองรับ `apiKeyEnv` และ local provider เว้นว่างคีย์ได้
-- **Enchant log (ไม่บังคับ)** — หนึ่งระเบียนต่อการ enchant สำเร็จ ไฟล์รายเดือน JSONL/Markdown แต่ละระเบียนมี `flags` และ `pendingFields` (นับทั้ง `[ระบุเพิ่มเติม]` และ `[รอระบุเพิ่มเติม]`) ถ้าเขียน log ไม่สำเร็จจะได้ warning พร้อมข้อความที่ enchant แล้ว
+- **Enchant log (ไม่บังคับ)** — หนึ่งระเบียนต่อการ enchant สำเร็จ ไฟล์รายเดือน JSONL/Markdown แต่ละระเบียนมี `flags` และ `pendingFields` (นับ `[[NEEDS_INFO]]` และ marker ไทยเดิม `[ระบุเพิ่มเติม]` + `[รอระบุเพิ่มเติม]` เพื่อความเข้ากันได้ย้อนหลัง) ถ้าเขียน log ไม่สำเร็จจะได้ warning พร้อมข้อความที่ enchant แล้ว
 - **ความปลอดภัยของ Settings** — บันทึกแบบ atomic (temp file แล้ว rename) พร้อม backup เมื่อไฟล์เดิมไม่มีคีย์ plaintext; ถ้า `settings.json` เสียจะรายงานแทนการคืนค่าเริ่มต้นเงียบ ๆ และมีการเตือนก่อน refresh/ปิดหน้าขณะยังไม่ Save
 - **ความปลอดภัย** — ทุก route ต้องมี header `x-prompt-refiner: 1` และปฏิเสธคำขอข้าม origin; ตัวเลือกโฟลเดอร์และปลายทาง log จำกัดอยู่ใต้ home หรือ workspace (ตรวจ symlink/junction) และ custom endpoint อนุญาตแค่ http(s) โดยไม่สะท้อน raw response body
 
