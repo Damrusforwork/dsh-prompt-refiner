@@ -1,29 +1,77 @@
-# dsh-prompt-refiner
+# dsh-prompt-refiner · Prompt refiner (v0.2.7)
 
-A DeepSeek Harness plugin: a composer button that rewrites the draft into a stronger prompt at three levels, using a model you pick — with host-side defaults, OpenAI-compatible providers, and an optional local enchant log.
+**A DeepSeek Harness plugin that turns a rough composer draft into a stronger prompt in one click.**
+
+Three levels — Light, Standard, and Deep — with a model you choose, per-level headings, Guard rules, and optional local enchant logging.
+
+[English](README.md) · [ไทย](README_TH.md)
+
+---
+
+## 🔗 Visual demo
+
+### Composer control
+
+The split control sits in the composer toolbar. Press the wand to enchant immediately, or the caret to open **Level and model**.
+
+![Composer toolbar with the dsh-prompt-refiner wand and caret](docs/images/composer-control.png)
+
+### Level and model
+
+Choose **Light**, **Standard**, or **Deep**, pick a model, then press **Confirm**. Confirm only closes the panel; the enchant runs when you press the wand.
+
+<p align="center">
+  <img src="docs/images/level-model-panel.png" alt="Level and model panel with Light, Standard and Deep options and a model picker" width="380" />
+</p>
+
+### Settings overview
+
+Open **Settings → Prompt refiner**. Pick the default model, add OpenAI-compatible providers, then edit the Standard and Deep headings below.
+
+<p align="center">
+  <img src="docs/images/settings-overview.png" alt="Prompt refiner settings showing Default model, Custom providers and Custom headings" width="720" />
+</p>
+
+### Custom headings and Guard rules
+
+Each level has its own editable headings. Guard rules are injected before the headings in the system prompt; checkboxes choose whether they apply to Standard and Deep.
+
+<p align="center">
+  <img src="docs/images/settings-headings-guard.png" alt="Deep headings and the five default Guard rules with Apply to Standard and Apply to Deep checkboxes" width="720" />
+</p>
+
+### Enchant log
+
+Enable logging, choose a folder (or **Open log folder**), and select JSONL, Markdown, or both. The sticky Save bar stays visible at the bottom.
+
+<p align="center">
+  <img src="docs/images/settings-log.png" alt="Enchant log settings with folder picker, Open log folder, file type, log title, max characters and Save and Discard controls" width="720" />
+</p>
 
 ## Features
 
-- **Split control in the composer** — the wand enchants at once with the remembered level/model; the caret opens the **Level and model** panel, whose button only confirms a choice.
-- **Three levels** — Light (wording), Standard (five headings: Goal, Context, Scope / Deferred, Acceptance, Final report), Deep (the original ten headings plus evidence rules, phases, owners and acceptance).
-- **Undo** — the previous draft stays in a chip until you press it or enchant again.
-- **Stop** — an active enchant can be cancelled from the composer; the draft is not changed.
-- **Settings page** (`Settings → Prompt refiner`) — default model, custom OpenAI-compatible providers with a **Test** button (test uses the unsaved draft values), separate Standard and Deep custom headings, Guard rules, and the enchant log.
-- **Explicit Save** — edits show **Unsaved changes** and apply only after pressing **Save settings**; Save stays dimmed and disabled until something changes, and a sticky Save bar includes **Discard changes**.
-- **Guard rules** — a five-rule textarea injected into the system prompt before the headings; checkboxes choose whether it applies to Standard and Deep. When active, Guard rules override the general no-preamble rule for the short understanding statement, questions or choices they ask for.
-- **Optional enchant log** — one record per successful enchant, monthly JSONL/Markdown files, including `flags` and `pendingFields` counts (both count `[ระบุเพิ่มเติม]` and `[รอระบุเพิ่มเติม]`) for checking guard-rule effectiveness. A log write failure returns a warning with the successful text.
-- **Settings safety** — a corrupt `settings.json` is reported instead of silently resetting to defaults; saving settings clears page-level route/level overrides and refreshes open composers.
-- **Credential store** — custom-provider API keys are saved in the DSH credential store (`dsh-prompt-refiner/<id>` records), not in `settings.json`; legacy plaintext keys migrate on Save and `apiKeyEnv` is still supported.
-- **Log folder** — Settings has an **Open log folder** button; the picker and log destination are limited to the home directory or workspace, with symlink/junction checks.
-- **Safe saves** — settings writes are atomic (temp file + rename) with a backup when no legacy plaintext key is present; unsaved refresh/close is warned.
-- **Security** — every route requires the `x-prompt-refiner: 1` header and refuses cross-origin requests; the folder picker and log destination refuse system directories; custom endpoints are http(s)-only and never echo raw response bodies.
+- **Three levels** — Light (wording), Standard (five concise headings: Goal, Context, Scope / Deferred, Acceptance, Final report), Deep (the original ten headings plus evidence rules, phases, owners and acceptance).
+- **Custom headings per level** — Standard and Deep each have their own textarea. Defaults appear as real, editable values; an empty list restores that level's default. Light does not use headings.
+- **Guard rules** — a five-rule textarea injected into the system prompt before the headings. Checkboxes choose whether it applies to Standard and Deep. When active, Guard rules override the general no-preamble rule for the short understanding statement, questions or choices they ask for.
+- **Explicit Save** — edits show **Unsaved changes** and apply only after pressing **Save settings**. Save is dimmed and disabled until something changes; the sticky bar also has **Discard changes**.
+- **Undo and Stop** — Undo restores the previous draft; Stop cancels an active enchant request without changing the draft.
+- **OpenAI-compatible providers** — add a name, base URL, API key, API-key env var, and model ids, with a **Test** button. Test uses the unsaved draft values, so a new provider can be tested before Save.
+- **Credential store** — custom-provider API keys are stored in the DSH credential store (`dsh-prompt-refiner/<id>` records), not in `settings.json`. Legacy plaintext keys migrate on Save; `apiKeyEnv` remains supported, and local providers can leave the key empty.
+- **Optional enchant log** — one record per successful enchant in monthly JSONL/Markdown files. Each record includes `flags` and `pendingFields` counts (both count `[ระบุเพิ่มเติม]` and `[รอระบุเพิ่มเติม]`). A log write failure returns a warning with the successful text.
+- **Settings safety** — settings saves are atomic (temp file then rename) with a backup when no legacy plaintext key is present; a corrupt `settings.json` is reported instead of silently resetting. Refreshing or closing the page with unsaved changes shows a warning.
+- **Security** — every route requires the `x-prompt-refiner: 1` header and refuses cross-origin requests. The folder picker and log destination are limited to the home directory or workspace (with symlink/junction checks); custom endpoints are http(s)-only and never echo raw response bodies.
+
+## Quick start
+
+1. Install the plugin from its local folder (see **Install** below) and reload DeepSeek Harness.
+2. Open **Settings → Prompt refiner** to choose your default model, providers, headings, Guard rules and log preferences, then press **Save settings**.
+3. Type a draft in the composer. Press the **wand** to enchant, the **caret** to choose a level/model, or **↩ / Stop** to undo or cancel.
+4. Optionally inspect the enchant log under **Settings → Prompt refiner → Enchant log**.
 
 ## Compatibility
 
 - Supports DeepSeek Harness **0.2.x** and **0.3.x**.
-- On DSH 0.3.x the model catalog comes from `remote.models.catalog()`, looked up with
-  `ctx.get('remote.models')`. Without it, `loadModels()` falls back to
-  `remote.session.modelCatalog()` for DSH 0.2.x.
+- On DSH 0.3.x the model catalog comes from `remote.models.catalog()`, looked up with `ctx.get('remote.models')`. Without it, `loadModels()` falls back to `remote.session.modelCatalog()` for DSH 0.2.x.
 - The client `inject` list stays `remote.session` so the bundle activates on both versions.
 - Covered by `_verify/prompt-refiner/test-client-030.mjs` for both catalog shapes.
 
@@ -31,15 +79,15 @@ A DeepSeek Harness plugin: a composer button that rewrites the draft into a stro
 
 Local folder (desktop app → Plugins → Add plugin, or `plugin_manager` `install_bundle` with the absolute folder path), then reload DSH.
 
-Full guides: [`docs/install-en.html`](docs/install-en.html) · [`docs/install-th.html`](docs/install-th.html)
+Full guides: [`docs/install-en.html`](docs/install-en.html) · [`docs/install-th.html`](docs/install-th.html)  
 Manuals: [`docs/manual-en.html`](docs/manual-en.html) · [`docs/manual-th.html`](docs/manual-th.html)
 
 ## How it works
 
-- **Host** (`index.js`) owns every model call: `POST /api/prompt-refiner` plus settings, test, and browse routes. Credentials never leave the Host.
+- **Host** (`index.js`) owns every model call: `POST /api/prompt-refiner` plus settings, test, browse, and open-log routes. Credentials never leave the Host.
 - **Client** (`client.js`) registers into `conversation.input.left` and the Settings slot; it reads the draft with `useInput` and writes the result with `inputActions.setDraft`.
 
-Settings live at `~/.dsh/prompt-refiner/settings.json` (editable by hand; the Host re-reads it on every request). The optional log writes monthly files under its `logs/` folder or a folder you pick.
+Settings live at `~/.dsh/prompt-refiner/settings.json` (editable by hand; the Host re-reads it on every request). The optional log writes monthly files under its `logs/` folder or a folder you choose.
 
 ## Limits
 
